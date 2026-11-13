@@ -154,8 +154,9 @@ diff <(ls ./dir1) <(ls ./dir2)     # diff between the file names of 2 folders
 wc -l < <(ls)                      # use the tmp file as standard input for the wc command
 
 # we can also write it in the other direction with >(CMD)
-# the 1st commands writes into a tmp file, and that file is the input of the 2nd command 
-ls > >(echo)                      # /dev/fd/12
+
+# the 1st command writes into a tmp file, and that file is the input of the 2nd command 
+ls >(echo)                      # /dev/fd/12
 ```
 
 We can also group several command together, so they take a common input :
@@ -320,7 +321,7 @@ Some common environment variables are :
   - `\t` : time (24h format)
   - `\@` : time (AM/PM format)
 - `PS3` : prompt string of the `select` control flow, usually overwritten in Bash scripts using a `select` loop
-- `IFS` : characters used for word splitting, by default contains a space, a tab and a newline.  
+- `IFS` (Internal Field Separator) : characters used for word splitting, by default contains a space, a tab and a newline.  
   Single and double quotes disable word splitting, so we can create a file with spaces in its name : `touch "a b c.txt"`
 - `RANDOM` : return a pseudo-random 16-bit integer (between 0 and 32767)
 
@@ -341,33 +342,35 @@ echo -e "\e[31;43mHELLO\e[0m"      # red text with yellow background, then reset
 echo -e "\e[1;3;32mHELLO\e[0m"     # green bold italic text, then reset style 
 ```
 
-|     Code     |     Style     |
-|:---------------:|---------------|
-| 0 | Normal style |
-| 1 | Bold |
-| 2 | Dim |
-| 3 | Italic |
-| 4 | Underlined |
-| 5 | Blinking |
-| 9 | Strike-through |
-| 30 | Black foreground |
-| 31 | Red foreground |
-| 32 | Green foreground |
-| 34 | Blue foreground |
-| 40 | Black background |
-| 41 | Red background |
-| 42 | Green background |
-| 44 | Blue background |
+| Code | Style            |
+|:----:|------------------|
+|  0   | Normal style     |
+|  1   | Bold             |
+|  2   | Dim              |
+|  3   | Italic           |
+|  4   | Underlined       |
+|  5   | Blinking         |
+|  9   | Strike-through   |
+|  30  | Black text       |
+|  31  | Red text         |
+|  32  | Green text       |
+|  34  | Blue text        |
+|  40  | Black background |
+|  41  | Red background   |
+|  42  | Green background |
+|  44  | Blue background  |
 
 All available styles can be listed with the `infocmp` command.
 
 These escape sequences are tedious to use and read, so the `tput` command can include them in a more readable way :
 ```shell
 tput bold           # start the bold escape sequence, (equivalent to "\e[1m")
-tput smul           # start underline sequence
-tput setaf 4        # start foreground color 4 sequence
-tput setab 4        # start background color 4 sequence
-tput sgr0           # reset to default style
+tput smul           # start mode underline
+tput rmul           # remove mode underline
+tput setaf 4        # set ANSI foreground color 4
+tput setab 4        # set ANSI background color 4
+tput rev            # reverse foreground and background colors
+tput sgr0           # reset to default style (Set Graphical Rendition to 0)
 tput cup 5 20       # move the cursor by 5 vertically and 20 horizontally (used for in-shell GUI)
 tput lines          # number of lines printable in the terminal
 tput cols           # number of columns printable in the terminal
@@ -427,8 +430,8 @@ There are several startup scripts that are loaded in different situations :
 - _~/.bashrc_ : loaded in an interactive non-login shell (like when opening a terminal on a linux machine)
 - _~/.bash_profile_ : loaded in an interactive login shell (like SSH)
   - it often sources _~/.bashrc_ to have shared setup between login and non-login shell
-- _~/.bash_login_ : loaded in an interactive login shell if _~/.bash_profile_ not found
-- _~/.profile_ : loaded in an interactive login shell if _~/.bash_profile_ and _~/.bash_login_ not found
+- _~/.bash_login_ : loaded in an interactive login shell if _~/.bash_profile_ not found (rarely used)
+- _~/.profile_ : loaded in an interactive login shell if _~/.bash_profile_ and _~/.bash_login_ not found, it is shell-agnostic so should not contain Bash-specific syntax
 
 
 ### Z-Shell
@@ -440,6 +443,8 @@ Zsh is the default Shell on several OS, like MacOS (due to licensing reasons), K
 We can set Zsh as the default shell with the command : `chsh -s $(which zsh)`
 
 It is common to use Zsh as the default shell, but use Bash for scripts, as it is more widely used.
+
+The shell currently used can be seen with the command : `echo $0`
 
 
 #### Zsh configuration files
@@ -499,7 +504,7 @@ On Linux distributions using systemd, this can also be performed with systemd ti
 
 There are multiple implementations of cron, that have slightly different features (vixie-cron, anacron, cronie...).
 
-The `crond` daemon process is in charge of running the scheduled processes.  
+The `crond` daemon process (or `cron` on Debian/Ubuntu) is in charge of running the scheduled processes.  
 It reads the scheduled tasks from **crontab files** :
 - `/var/spool/cron/crontabs` for user-level tasks, should be edited with the `crontab` command
 - `/etc/crontab` for system-wide tasks (owned by root)
@@ -1664,7 +1669,7 @@ umount /mnt/mybackups              # unmount the volume (using its mounted folde
 
 #### /etc/fstab
 
-The `/etc/fstab` file is a configuration file in Linux to define how storage devices and partitions should be mounted at boot.  
+The `/etc/fstab` file (FS Table) is a configuration file in Linux to define how storage devices and partitions should be mounted at boot.  
 Each line in the file represents a volume to mount, and fields are separated by spaces or tabs :  
 
 - device identifier (UUID given by `lsblk -f` or device path)
@@ -1702,6 +1707,8 @@ Note that the user and password can be stored in the `/root/.netrc` file to avoi
 We can also specify this FTP mount in the `/etc/fstab` configuration file.  
 The user and password can either be in the file or stored more securely in the `/root/.netrc` file.  
 We need to specify `fuse` as the file system, so the kernel knows that it should delegate the FS operations to fuse.  
+Fuse (FS in user-space) is a mechanism in Linux that allows the FS to be implemented and executed by ordinary user programs
+rather than directly in the Linux kernel, allowing to mount as a FS an FTP connection, an SSH connection, some cloud storage...  
 We need to specify the `noauto` option so the kernel does not try to mount it directly when the network is possibly not up yet.  
 Instead we use the `x-systemd.automount` option, so systemd will mount it when it is first used.  
 This results in a line like :
@@ -1900,7 +1907,8 @@ We can monitor its logs with `journalctl -b -u NetworkManager`
 ### DNS
 
 On Ubuntu, the `systemd-resolved` service is in charge of the DNS resolution.  
-It listens to port 53 for incoming DNS requests, we can see it with : `lsof -i :53`
+It listens to port 53 for incoming DNS requests, we can see it with : `lsof -i :53`  
+It only listens to the local loopback address `127.0.0.53:53` so it resolves only for the local host.
 
 If we add some static DNS mapping to `/etc/hosts`, we need to refresh the local cache with :
 ```shell
@@ -1956,6 +1964,8 @@ Permissions for SSH remote login require the user to have a local account on the
 If the username on the SSH server is the same as the local machine, it does not need to be explicitly specified.
 
 When a user first connects to an SSH server, he is asked to verify the host fingerprint (hash).  
+It can be verified on the server from its public key, stored in the `/etc/ssh/` folder.  
+For example for the ED25519 cryptographic algorithm: `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519.pub`  
 Once verified, the fingerprint is added to the `~/.ssh/known_hosts` file.  
 If we connect again later to this server, the fingerprint received from the server is compared to the known one.  
 If they do not match, a warning is shown, as it could mean we are victim of a man-in-the-middle attack.
@@ -2221,7 +2231,7 @@ The configuration is complete, we now have a WordPress blog that we can log into
 
 ## Firewalld
 
-The `ss` command  (recent replacement for the `netstat` command) shows information and statistics about network connections :
+The `ss` command  ("socket statistics", recent replacement for the `netstat` command) shows information and statistics about network connections :
 ```shell
 ss              # complete list of sockets with ESTABLISHED connection
                 #  -l : complete list of LISTENING sockets
@@ -2240,7 +2250,7 @@ The Linux firewall called `firewalld` controls which incoming and outgoing conne
 
 The firewall mechanism on Linux is made of multiple layers :
 - the `netfilter` kernel subsystem, part of the Linux kernel in charge of packet filtering
-- the firewalld backend, either `iptables` or its successor `nftables`
+- the firewall backend, either `iptables` or its successor `nftables` (used both by firewalld and ufw)
 - the firewalld daemon service
 - the firewalld tools like `firewall-cmd` (CLI) and `firewall-config` (GUI)
 
@@ -2248,7 +2258,7 @@ It is possible to interact directly with the firewall backend (iptables of nftab
 Using firewalld tools provide an easier interface for firewall configuration.  
 
 On CentOS and RHEL, `firewalld` is the default firewall and is already installed.  
-On Ubuntu, the default firewall is `ufw` (Uncomplicated Firewall) that is easier but more basic than `firewalld`.
+On Ubuntu, the default firewall is `ufw` (Uncomplicated Firewall) that is easier but more basic than `firewalld` and does not support zones.
 
 We can use the `firewall-cmd` tool to manage allowed connections :
 - add `http` service if we run a web-server
@@ -2295,18 +2305,34 @@ All previous commands can take the `--zone=ZONE` parameter, and use the default 
 
 
 
-## Security-Enhanced Linux (SELinux)
-
-SELinux is a security module for the Linux kernel developed by the NSA and made open-source.  
-It allows using MAC in addition to DAC for access control policies, reducing vulnerability to privilege escalation.  
-
-SELinux comes by default in the RH-based distributions (CentOS Stream, Fedora, RHEL...).  
-It does not work on Ubuntu, that uses `AppArmor` instead (easier but less powerful than SELinux) with service `apparmor.service`.
+## Security-Enhanced Linux (SELinux) / AppArmor
 
 DAC (Discretionary Access Control) defines access to resources based on the actor identity (owner, group, other).  
-With DAC, when an application is compromised, the attacker gets access to all resources the application user can access.  
-By using MAC in addition to DAC, SELinux mitigates the consequences of a compromise by adding another layer of security.  
-For each access attempts, if DAC says OK, then MAC will check if the access should be granted.
+With DAC, when a program is compromised, the attacker gets access to all resources the user running the program can access.  
+Both SELinux and AppArmor are security frameworks to add MAC (Mandatory Access Control) above DAC as an additional layer of security.  
+For each access attempt, if DAC says OK, then MAC will check if the access should be granted.  
+It improves access control policies, reducing vulnerability to privilege escalation in case of a compromise.  
+
+### AppArmor
+
+`AppArmor` is used by default on most Debian-based distributions with service `apparmor.service`.  
+It is easier to configure but less powerful than SELinux.  
+AppArmor uses profiles stored in `/etc/apparmor.d/` listing operations allowed or denied for a given executable (not user).  
+For example, a profile can forbid the `/usr/bin/apache2` executable to read `/etc/shadow` or to write anything in `/etc/`.  
+
+```shell
+sudo aa-status                                      # show the AppArmor loaded profiles and their modes
+sudo systemctl status apparmor                      # show the status of the AppArmor systemd service
+sudo aa-enforce /etc/apparmor.d/usr.sbin.apache2    # enforce a profile
+sudo aa-complain /etc/apparmor.d/usr.sbin.apache2   # set a profile to complain mode (allow forbidden actions but log them)
+sudo aa-disable /etc/apparmor.d/usr.sbin.apache2    # disable a profile
+```
+
+### SELinux
+
+SELinux is a security module for the Linux kernel developed by the NSA and made open-source.
+SELinux comes by default in the RH-based distributions (CentOS Stream, Fedora, RHEL...).  
+
 ```shell
 sudo getenforce        # return "Enforcing" if running
 sudo sestatus          # more info about SELinux status, including the current SELinux policy ("targeted" by default)

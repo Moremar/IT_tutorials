@@ -78,13 +78,20 @@ awk '{ sum += $1 } END { print sum }' file   # sum the first column of each line
   - `%Y` : year
 
 
+- `df` : (Dist Free) show filesystem-level disk usage (total space, used space, available space)
+  - `-h` : human-readable units
+  - `-T` : show file-system type
+  - `-a` : include all file-systems
+  - `-i` : include inode usage
+
+
 - `diff <FILE1> <FILE2>` : show the different lines between 2 files (`<` for content only in FILE1 and `>` for content only in FILE2)
 
 
 - `dirname <FILE>` : show the directory of the file 
 
 
-- `du <FILE OR FOLDER>` : display disk usage for a file or directory (split by sub-directory)
+- `du <FILE OR FOLDER>` : (Disk Usage) display disk space used by a file or directory (split by sub-directory)
   - `-s` : only show a summary for a directory (instead of one line per sub-directory)
   - `-a` : show a line for each file of the directory (instead of one line per sub-directory)
   - `-h` : human-readable units using K/M/G (by default it uses blocks)
@@ -96,14 +103,14 @@ awk '{ sum += $1 } END { print sum }' file   # sum the first column of each line
   - `-e` : allow escape sequences using backslash (\n, \t, colors, bold...)
 
 
-- `file <FILE>` : give details about a file (file type and size on disk)
+- `file <FILE>` : give details about a file, using not only the extension but also the file content, magic byte...
 
 
 - `find <DIR>` : list files and folders matching filter conditions
   - `-type {f|d}` : list only files/directories
   - `-mtime -7` : filter on files/directories modified in the last 7 days
   - `-size +10M` : filter on files/directories bigger than 10M
-  -  `-name result*` : filter on a regex on the file or directory name
+  - `-name result*` : filter on a regex on the file or directory name
   - `-delete` : delete the matching files/directories
 
 
@@ -119,7 +126,7 @@ awk '{ sum += $1 } END { print sum }' file   # sum the first column of each line
   - `-i` : case-insensitive matching
   - `-n` : show the line number of the match
   - `-o` : only show the matching part, not the full line
-  - `-r` : recursive search in sub-directories
+  - `-r` : recursive search in sub-directories (with this param <FILE> can be omitted to search the current dir)
   - `-c` : count the number of lines in which the pattern is found (each line counts only once)
   - `-s` : suppress errors about non-existent files or missing permissions 
   - `-l` : only show the name of the files that have a match
@@ -168,7 +175,7 @@ awk '{ sum += $1 } END { print sum }' file   # sum the first column of each line
   - `-d` : decompress a gzip compressed file (can also use the `gunzip` command instead)
 
 
-- `head <FILE>` : display the first/last 10 lines of a file or stdin in the console (opposite of the `tail` command)
+- `head <FILE>` : display the first 10 lines of a file or stdin in the console (opposite of the `tail` command)
   - `-n 5` : specify the number of lines to display
   - `-c 5` : specify the number of bytes to read instead
 
@@ -293,8 +300,17 @@ echo -n "iloveu" | md5sum       # hash of a string
   - `Ctrl-A Ctrl-D` : detach from the session (keep the session alive in the background)
   - `exit` : terminate the session and detach all terminals that joined it
 
-- `sed <FILE>` : run sed-specific commands on the input file or stdin (delete/insert/replace lines)
-  - `s/hello/hi/g` to replace all occurrences of hello by hi
+
+- `sed [OPTIONS] <SED_COMMAND> <FILE>` : (Stream Editor) search / modify / replace / delete text.  
+  Sed applies the operation line by line and outputs the result, it does not modify the original file.  
+  - `-i` : in-place (modify the input file)
+```shell
+sed 's/hello/hi/g' file.txt       # replace all occurrences of hello by hi
+sed '3,5d' file.txt               # delete lines 3 to 5
+sed '/hi/d' file.txt              # delete lines containing hi
+sed '/^$/d' file.txt              # delete empty lines
+sed '/hi/p' file.txt              # print lines containing hi
+```
 
 
 - `shasum -a 1 <FILE>` : calculate the SHA-1 hash of a file, we can also use variations of SHA-2.  
@@ -308,7 +324,7 @@ echo "<MD5_HASH> <FILE>" | shasum --check   # check if the hash in the input is 
 ```
 
 
-- `sort <FILE>` : sort the content in a file (or from stdin)
+- `sort <FILE>` : sort the lines of a file (or from stdin)
   - `-r` : reverse the order
   - `-n` : sort according to numerical order
   - `-k 5` : sort according to the 5th column
@@ -325,7 +341,7 @@ echo "<MD5_HASH> <FILE>" | shasum --check   # check if the hash in the input is 
 - `strings myBinary` : display all the printable strings from a binary file  
 
 
-- `sudo <CMD>` : run a command as superuser, require current user password and the user must be allowed to use sudo
+- `sudo <CMD>` : run a command with root permission, require current user password and the user must be allowed to use sudo
 ```shell
 sudo ls                       # run ls with root permission
 sudo -l                       # show what the current user can do in sudo
@@ -337,12 +353,12 @@ sudo deluser <USERNAME> sudo  # delete a user from the sudo group
 ```
 
 
-- `tail <FILE>` : display the first/last 10 lines of a file or stdin in the console (opposite of the `head` command)
+- `tail <FILE>` : display the last 10 lines of a file or stdin in the console (opposite of the `head` command)
   - `-n 5` : specify the number of lines to display
   - `-c 5` : specify the number of bytes to read instead
 
 
-- `tar czvf <OUTPUT_FILE> <FOLDER>` : create or extract a compressed tar archive.
+- `tar <OPTIONS> <FOLDER>` : create or extract a compressed tar archive.
   - `-c` : create a new archive
   - `-x` : extract an archive
   - `-z` : compress/decompress an archive with gzip
@@ -381,7 +397,7 @@ tar -xzvf data.tgz                 # decompress an archive
 - `tree <DIR>` : display a directory as a tree structure
 
 
-- `uniq` : remove adjacent duplicate lines in a sorted input
+- `uniq` : remove adjacent duplicate lines in a sorted input (does not work if the duplicates are not adjacent)
   - `-d` : only keep duplicates
   - `-u` : only keep unique lines
 
@@ -397,7 +413,7 @@ tar -xzvf data.tgz                 # decompress an archive
 
 
 - `wget http://example.com/file.zip` : non-interactively download a file from a URL and save it in the current directory.  
-  wget can download an entire website and pause/resume downloads (which curl cannot), but it cannot upload data. 
+  wget can download an entire website and pause/resume downloads (which curl cannot), but it cannot upload data.  
   - `-O <FILE_NAME>` : specify the name of the file saved locally
   - `-c` : resume an interrupted download from where it stopped
   - `-b` : run the download in the background and output in a log file instead of the standard output of the terminal
