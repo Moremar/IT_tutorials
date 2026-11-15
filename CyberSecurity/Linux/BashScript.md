@@ -224,7 +224,7 @@ Variables can be declared as integers with `declare -i my_var`.
 When declared as integers, variables automatically evaluate the expression when assigned.  
 ```shell
 declare -i my_int
-my_int="1+2"             # evaluated to 3 instead of the string "1+3"
+my_int="1+2"             # evaluated to 3 instead of the string "1+2"
 echo $my_int
 ```
 

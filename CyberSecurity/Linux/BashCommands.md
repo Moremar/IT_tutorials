@@ -200,6 +200,7 @@ awk '{ sum += $1 } END { print sum }' file   # sum the first column of each line
 
 - `jq` : command-line JSON parser to parse and retrieve fields in JSON files.  
   It must be installed with `sudo apt install jq`
+  - `-r` : raw output (no JSON formatting) 
 ```shell
 cat file.json | jq                                # pretty-print the JSON file
                                                   #  -r : raw string (does not include color code)
@@ -281,6 +282,24 @@ echo -n "iloveu" | md5sum       # hash of a string
 - `pwd` : print the working directory
 
 
+- `read <VARIABLE>` : read a variable from stdin (user input, file ...)
+  - `-p "Name: "` : display a prompt before reading   
+  - `-r` : prevent backslash interpretation as an escape character (needed for file paths, always use it unless good reason not to)
+  - `-s` : silent mode, does not display typed input
+  - `-t 10` : timeout after 10s
+  - `-n 10` : limit of 10 characters
+  - `-a` : store input in an array
+```shell
+read my_var             # read a value from stdin and set the variable (create the variable if needed)
+read my_var1 my_var2    # read multiple values
+read -a my_arr          # read input into an array variable
+
+while IFS= read -r username; do     # IFS= prevents leading/trailing whitespace to be stripped
+  echo "user: $username"
+done < users.txt
+```
+
+
 - `rev <STR>` : reverse a string
 
 
@@ -310,6 +329,19 @@ sed '3,5d' file.txt               # delete lines 3 to 5
 sed '/hi/d' file.txt              # delete lines containing hi
 sed '/^$/d' file.txt              # delete empty lines
 sed '/hi/p' file.txt              # print lines containing hi
+```
+
+
+- `seq [FIRST] [INCREMENT] LAST` : generate a sequence of successive integers (used in dynamic for loops)
+  - `-s <SEPARATOR>` : custom separator (space by default)
+  - `-f <FORMAT>` : output format (with `%g` placeholder for the value)
+```shell
+seq 5                            # 1 2 3 4 5
+seq 3 5                          # 3 4 5
+seq 1 2 5                        # 1 3 5
+seq 5 -1 1                       # 5 4 3 2 1 (backward)
+seq -s ',' 5                     # 1,2,3,4,5 (custom separator)
+seq -f 'day%g' 3                 # day1 day2 day3
 ```
 
 

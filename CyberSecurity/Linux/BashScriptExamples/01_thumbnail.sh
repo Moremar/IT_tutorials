@@ -24,7 +24,7 @@ for image_file in "${image_folder}"/*.jpg ; do
   fi
 
   # skip image files that already have a thumbnail
-  thumbnail_file="${image_file%.*}.thumbnail.jpg"
+  thumbnail_file="${image_file%.*}.thumbnail.jpg"     # ${image_file%.*} removes the last . and everything after it
   if [[ -e $thumbnail_file ]] ; then
     echo " - skip file $image_file that already has a thumbnail"
     continue

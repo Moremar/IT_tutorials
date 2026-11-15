@@ -20,7 +20,7 @@ function decode {
 function get_json_trivia {
   local trivia
   if ! trivia=$(curl -s --fail "https://opentdb.com/api.php?amount=1") ; then
-    echo "Issue with the Open Trivia Database API, cannot start the game."
+    echo "Issue with the Open Trivia Database API, cannot start the game." >&2
     exit 1
   fi
   echo "$trivia"
