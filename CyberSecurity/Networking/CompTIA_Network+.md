@@ -995,7 +995,13 @@ Management is more complex because each switch is managed separately, but no lim
 ### Ethernet Jumbo frames
 
 Usual Ethernet frames accept a payload up to 1500 bytes.  
-The total Ethernet packet size is usually 1518 bytes : header (14 bytes) + payload (1500 bytes) + CRC (4 bytes)
+The total Ethernet packet size is usually 1518 bytes :
+- header : 14 bytes
+  - Destination MAC : 6 bytes
+  - Source MAC : 6 bytes
+  - EtherType : 2 bytes (identifier of the encapsulated protocol : IPv4, IPv6, ARP, 802.1Q, MPLS...)
+- payload : up to 1500 bytes
+- FCS (Frame Check Sequence, like a CRC) : 4 bytes
 
 Jumbo frames allow a payload up to 9216 bytes (usually set to 9000) for file transfer for example.
 
@@ -1388,7 +1394,7 @@ The latest Wi-fi standard is Wifi 6 (802.11ax) operating both in the 2.4 and 5 G
 
 **Channel Bandwidth** : Frequency width of the communication channel, usually ~20Mhz.  
 We can use **channel bonding** to use several non-overlapping channels to create a bigger bandwidth channel.  
-802.11n can use 2 channels to contiguous channels to create a 40Mhz channel.  
+802.11n can use 2 contiguous 20Mhz channels to create a 40Mhz channel.  
 802.11ac and 802.11ax extend it to 80Mhz, 160MHz and 80+80MHz (2 non-contiguous 80MHz channels).  
 
 
@@ -1918,7 +1924,7 @@ For example a VM can be created in network storage, so in case of hypervisor fai
 ### NAS (Network-Attached Storage)
 
 NAS is a **file-level** data storage server providing data access to its files to machines in its network.  
-It provides file access via network file-sharing protocols like NFS, exposing a shared network drive.  
+It provides file access via network file-sharing protocols like NFS or SMB, exposing a shared network drive.  
 NAS servers do not have a keyboard or a display, they are managed via a browser over the network.  
 A NAS server contains one or more hard-disk drives, often arranged into logical redundant storage (RAID).
 
@@ -2061,6 +2067,13 @@ multiple devices such as servers, networking equipment, and other connected devi
 NetFlow is a feature on Cisco routers and L3-switches to collect and analyze IP network traffic data.  
 NetFlow-enabled routers collect IP statistics and later export them as NetFlow records to a **NetFlow collector**.  
 The NetFlow collector stores and pre-processes flow data received from NetFlow exporters.
+
+A flow of IP packets is a group of IP packets sharing common characteristics, usually:
+- source IP address
+- source port
+- destination IP address
+- destination port
+- transport protocol
 
 We can configure a **NetFlow sampler** to only process one out of X IP packets in Netflow (X can be configured).  
 This is useful in networks with high forwarding rates, to decrease the CPU utilization.
