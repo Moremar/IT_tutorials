@@ -50,7 +50,7 @@ We call **pivot** the ability of an attacker to move from machine to machine in 
   - Infrastructure
 
 
-## Malwares
+## Malware
 
 ### Virus
 
@@ -72,7 +72,7 @@ Main types of viruses :
 
 ### Worm
 
-A Worm is similar to a virus, it infects a computer and spread to others, but it is self-replicating.  
+A Worm is similar to a virus, it infects a computer and spreads to others, but it is self-replicating.  
 It does not need a host program or file, nor human interaction to replicate and propagate.  
 It is used to create botnets, due to its capacity to propagate very quickly.
 
@@ -144,7 +144,7 @@ We call **spimming** the spam using IM chat (Whatsapp, Messenger, SMS...).
 ### Malware Delivery Methods
 
 Malware can be delivered to the victim in multiple ways :
-- **autorun** on external media mount : USB / CD / Floppy Disk
+- **autorun** on external media mount : USB / CD / Floppy Disk (no longer possible on modern systems)
 - **phishing link** : drive-by installation, download links...
 - **auto-execution** of downloaded executables : (py, vbs, bat, exe)
 - **VBA macro** triggered when a Word/Excel document is open
@@ -192,7 +192,7 @@ A buffer overflow is the allocation of memory exceeding the size of the buffer u
 It is used by attackers to override the return pointer in the execution stack.  
 For example, they can redirect to a malicious code that runs a shell, so they have a remote code execution.
 
-Buffer Overflow can be avoided by the use of ASLR (Address Space Layout Randomization) in most OSes.  
+Buffer Overflow can be avoided by the use of ASLR (Address Space Layout Randomization) in most OS.  
 ASLR is a technique to use random addresses for the stack, library code, heap and program code during execution.  
 This makes it much harder for an attacker to guess the address of the next instruction.
 
@@ -209,26 +209,30 @@ For example on Microsoft SQL Server, we can stack a `xp_cmdshell` procedure to e
 
 SQL injections are prevented with user input sanitization and prepared statements.
 
-**Havij** is a tool that can detect SQL injection vulnerabilities of a website.
+**Havij** is a GUI tool that can detect SQL injection vulnerabilities of a website, enumerate and extract database information.
 
-**SQLmap** is another penetration tool that detects SQL injections in web applications.  
+**SQLmap** is a command-line tool that also detects SQL injection vulnerabilities in web applications.  
 It can infer the DB version and exploit the SQL injection vulnerabilities to list databases, tables, columns and rows.
 
 
 #### Cross-Site scripting (XSS)
 
-XSS is another OWASP 10 attack on websites.  
+XSS is another OWASP Top 10 attack on websites.  
 It exploits the trust that a user has in the web server.  
 The hacker executes malicious JS code on the browser of the victim by including it inside the code that is dynamically 
 served to the victim (for ex in a post comment).  
 
 The 3 types of XSS attacks are :
 - Stored and Persistent : get the malicious code saved in the DB by the web server
-- Reflected : malicious code executed when the victim clicks on a link on the site
-- DOM-based : exploit the victim's web browser, using in the script functions like `document.write` or `document.cookie`
+- Reflected : malicious code included in a URL sent to the web server, that includes it in the HTML response so the victim browser executes it
+- DOM-based : exploit the victim's web browser, using in the script functions like `document.write` or `document.cookie` (no payload in the server response)
 
 XSS allows the attacker to run custom JS code in the victim's browser by pretending it comes from the trusted website.  
 It is a delivery mechanism used to steal the victim's data, intercept the communication or install malware on his system.
+
+Unlike stored and reflected XSS, DOM-based XSS is harder to detect because the response from the web server is clean.  
+The attack operates exclusively in JS inside the target's browser, it can be in a URL fragment for example (not sent to the web server).  
+If the URL fragment is inserted in the `innerHTML` of a tag, it can be abused to force the browser to send its cookies to an external URL. 
 
 
 #### XSRF or CSRF (Cross-Site Request Forgery)
@@ -272,7 +276,7 @@ De-authentication lets us force the user to reconnect while we sniff the traffic
 #### Evil Twin
 
 An evil twin is a fraudulent Wi-fi AP that appears legitimate but is set up to eavesdrop on wireless communications.  
-It is an AP setup with a name similar to an existing valid one.  
+It is an AP setup with the same name as an existing valid one with a stronger signal.  
 
 Once the evil twin is set up, the attacker de-authenticates all connected clients to force them to reconnect.  
 When they connect again, they may use the rogue AP instead, and the attacker has a man-in-the-middle attack giving 
@@ -381,7 +385,7 @@ Multiple types of flood can be used :
 #### Ping of Death
 
 Send a malformed and oversized packet to a victim server, causing some machines to crash on reception.  
-It was one of the first DoS attacks, but modern OSs are no longer vulnerable to this attack.
+It was one of the first DoS attacks, but modern OS are no longer vulnerable to this attack.
 
 #### Teardrop attack
 
@@ -408,7 +412,7 @@ Hijacking is the exploitation of a computer session in an attempt to gain unauth
 TCP/IP sessions authenticate only in the TCP 3-way handshake, so the attacker can control the session if he guesses the sequence IDs.
 
 
-- **Blind Hijacking** : the attacker blindly injects data into a communication stream without knowing if successful or not.
+- **Blind Hijacking** : the attacker blindly injects data into a one-way communication stream without knowing if successful or not.
 
 
 - **Clickjacking** : use multiple transparent layers to trick a user to click on a button or link when they believe they clicked on the page.
@@ -452,7 +456,7 @@ Attack sending many requests to a DNS server to prevent it to serve legitimate t
 
 #### DNS Amplification
 
-Attack sending small requests to a DNS server that generate a much bigger response.  
+Attack sending small requests to a DNS server that generates a much bigger response.  
 The requests are spoofed with the target's IP as source, so the target will receive all the responses from the DNS server.  
 In 2016, the Mirai botnet launched one of the biggest DNS amplification attacks on the Dyn DNS provider, causing major outages.
 
@@ -469,14 +473,15 @@ It provides a list of all internal server names and IP addresses.
 
 #### Altered Host Files
 
-The host file is a text file on each machine containing a mapping of IP addresses and names.  
-It is first checked when a DNS resolution is required, and the corresponding IP is used if found.  
-If not found, the machine will request a DNS resolution from a DNS server.  
+The host file is a local text file on each machine containing a mapping of hostnames and IP addresses.  
+It is a manually maintained local DNS lookup table checked when a DNS resolution is required, and the corresponding IP is used if found.  
+If not found, the machine will request a DNS resolution from the configured DNS server.  
 
 By poisoning this host file, the attacker can force a specific machine to redirect to a malicious site.  
 This redirection to a malicious site is called **pharming**.
 
-The host file on Windows is located under : `%systemroot%/system 32/drivers/etc`
+Windows : `C:\Windows\System32\drivers\etc\hosts`  
+Linux: `/etc/hosts`
 
 #### Domain Name Kiting
 
@@ -496,14 +501,28 @@ nmap -PR -sn <target>
 
 ARP spoofing can then be conducted on a target machine using `arpspoof` or Metasploit :
 ```shell
-# ARP spoofing with arpspoof
-arpspoof -i eth0 -t <TARGET_IP>
+# ARP spoofing a target machine with arpspoof
+# It forces the target machine to associate in its ARP table the impersonated IP to the MAC address of the attacker's specified NIC
+# It also forces the impersonated IP (usually the router) to associate this MAC address to the target's IP for bi-directional spoofing
+arpspoof -i eth0 -t <TARGET_IP> <IMPERSONATED_IP>
 
 # ARP spoofing with Metasploit
 msfconsole
 use auxiliary/spoof/arp/arp_poisoning
-run                                       # need to set to mandatory params first
+run                                       # need to set mandatory params first
 ```
+
+ARP spoofing allows a man-in-the-middle attack where the attacker intercepts both sides of a client-router traffic.  
+To allow the traffic to flow through the attacker's machine (instead of stop when reaching it), we must activate IP forwarding:
+```shell
+# allow IP forwarding
+sudo sysctl -w net.ipv4.ip_forward=1
+
+# monitor traffic
+sudo tcpdump -i eth0
+```
+
+ARP traffic cannot decrypt traffic encrypted by HTTPS or other encryption protocols, so even if the traffic is captured and forwarded, the application data is protected.
 
 
 ### SIM Swap Fraud
@@ -567,20 +586,26 @@ S/MIME can encrypt emails and their content... but also potential malwares they 
 
 **DKIM** (Domain Keys Identified Mail) is an email authentication method that helps verify the authenticity of the
 sender's domain and detect email spoofing.  
-DKIM allows the sender to digitally sign email messages, and the recipient can then verify the signature using the
-public key published in the sender's DNS records.  
+
+DKIM is based on asymmetric cryptography, with a public/private key pair generated by the sender domain.  
+When an email is sent from that domain, the private key is used to calculate the hash of the email body and selected headers.  
+A header called `DKIM-Signature` is added to the mail containing the domain, the hash algorithm, the selected fields, the DNS selector, the body hash and the signature.  
+On reception, the recipient can verify the signature using the public key published in the sender's DNS records.  
+
 Many email services support DKIM as part of their email authentication mechanisms.
 
 
 ### Email tools
 
 **Email Tracker** is a Chrome plugin to know if the recipient has opened our email.  
+It uses the tracking pixel technique, an invisible 1x1 image hosted on the tracking company's server, associated with a unique identifier.  
+When the email is open, a request is sent to the image URL so the tracking company knows it was read.  
+It can also record the time, the IP, geolocation, email clients, number of opens... (anything in the HTTP request)  
 It integrates with most email service providers (Gmail, Outlook, Yahoo Mail...). 
 
 **Ugly Email** is a Chrome and Firefox plugin to detect and prevent tracking on our emails.  
 An eye icon appears on tracked emails, and it shows on hover the tracker type (SendGrid, Salesforce...).  
 It blocks the "tracking pixel" so the tracking is prevented.   
-Note that messages tracked with the Email Tracker plugin are not detected.
 
 **guerillamail.com** is a website that lets us create a temporary disposable email address.  
 It is useful for registration on random websites requiring an email address to activate the account.
@@ -602,8 +627,8 @@ It can be either active (sending requests to the network) or passive (eavesdropp
 **Banner Grabbing** is a popular fingerprinting technique to find the version of running web servers.
 
 ```shell
-telnet 192.168.1.212 80       // use telnet on open port 80 (instead of usual 23)
-HEAD / HTTP/1.0               // send a HEAD HTTP request
+telnet 192.168.1.212 80       // use telnet to open a TCP connection on port 80
+HEAD / HTTP/1.0               // send a HEAD HTTP request to the web server
 ```
 The response often contains server info like `Microsoft-IIS/8.5` or `Apache/2.0.46`.  
 
@@ -1061,6 +1086,7 @@ Exploits can be searched by application and version.
 Some of these exploits are tested and marked as verified.
 
 **NVD** (National Vulnerability Database) is a publicly accessible database listing CVEs and their remediation.  
+It is maintained by the NIST federal US government agency (National Institute of Standard and Technology).  
 It feeds from the CVE database and exposes a better navigation for the vulnerabilities with category and date filters.  
 It also gives the CVSS quantitative score of all vulnerabilities.  
 
@@ -1069,17 +1095,19 @@ The score depends on how easy it is to exploit the vulnerability, and whether an
 
 **VPR** (Vulnerability Priority Rating) is an alternative vulnerability scoring system more recent than CVSS.  
 It bases its score on the risk that each vulnerability causes, and is a better metric to prioritize vulnerabilities to fix.  
-VPR is not open-source and can only be used as part of a commercial platform.
+VPR is Tenable proprietary metric and is only available in their commercial platforms like Nessus.  
+Other vulnerability management tools like Qualys and Rapid7 have their own risk-prioritisation systems instead.
 
 **EPSS** (Exploit Prediction Scoring System) is another vulnerability scoring system.  
 Its score represents the likelihood of an exploit to be used against a given vulnerability.  
 It is based on statistical models using data sources including vulnerability databases, exploit databases and RSS feeds.  
 A vulnerability can have a low CVSS but a high EPSS if some exploits exist for it and are actively used by attackers.  
 
-**AIS** (Automated Indicator Sharing) is a service the CISA (Cybersecurity and Infrastructure Security Agency) provides
-to enable real-time exchange of machine-readable cyber threat indicators and defensive measures between public and
-private-sector organizations.  
-AIS helps to protect the participants of the service and reduce the prevalence of cyberattacks.
+**AIS** (Automated Indicator Sharing) is a service allowing real-time exchange of machine-readable cyber-threat indicators 
+and defensive measures between public and private-sector organizations. 
+It is an initiative of the CISA US federal government agency (Cybersecurity and Infrastructure Security Agency).  
+For example, if a company discovers a malicious IP address or phishing domain, it can share it over AIS so other participants improve their defense.  
+It is shared using STIX and TAXII technologies.
 
 **STIX** (Structured Threat Information eXpression) is a standardized language that uses a JSON-based lexicon to express
 and share threat intelligence information in a readable and consistent format.    
@@ -1203,15 +1231,16 @@ WEP can be cracked in a few minutes by IV attack using **aircrack-ng** or other 
 
 #### WPA (Wi-fi Protected Access) 
 
-WPA is an improvement of WEP, replacing the weak IV by the **TKIP** (Temporal Key Integrity Protocol), which is basically a 48-bit IV.  
+WPA is an improvement of WEP released in 2003.  
+It uses the **TKIP** encryption mechanism (Temporal Key Integrity Protocol) with a 48-bit IV (twice bigger than in WEP).  
 It still uses the RC4 encryption protocol, but adds the MIC (Message Integrity Check).  
 WPA was a much better standard than WEP, but it had some flaws that WPA2 replaced. 
 
 #### WPA2
 
-WPA2 improves WPA to add stronger encryption and better integrity.  
+WPA2 was released in 2004 to improve WPA by adding stronger encryption and better integrity.  
 To check the integrity, it replaces MIC by **CCMP** (Counter-mode CBC MAC Protocol).  
-For the encryption, it replaces RC4 with **AES** with a 128-bit key.
+For the encryption, it replaces TKIP and RC4 with **AES** with a 128-bit key.
 
 #### WPA3
 
@@ -1279,8 +1308,8 @@ Most popular file systems are :
 - **reFS** (Resilient FS) : newest Microsoft FS used for Windows Server, offering scalability, availability and integrity
 - **ext4** (EXTended) : FS commonly used on Linux and other Unix-based OS
 - **xfs** (eXtended FS) : FS commonly used on some Linux distributions (like CentOS) designed to handle large files
-- **HFS+** (Hierarchical FS) : old FS used by macOS
-- **APFS** (Apple FS) : modern FS introduced by Apple for MacOS and iOS devices
+- **HFS+** (Hierarchical FS) : old FS used by macOS introduced in 1998
+- **APFS** (Apple FS) : modern FS introduced by Apple in 2017 for MacOS and iOS devices with better support for SSD
 
 It is possible to convert a drive using FAT32 to NTFS without data loss.  
 
@@ -1377,7 +1406,7 @@ Too much humidity can cause condensation of water and corrosion of the component
 
 ### Faraday Cage
 
-A Faraday cage is a form of shielding installed around an entire room that prevents electromagnetic energy and radio frequencies from entering or leaving the room.  
+A Faraday cage is a form of shielding installed around an entire room that prevents electromagnetic energy and radio frequencies (Wifi, Bluetooth, 4G/5G...) from entering or leaving the room.  
 It can be used for example for forensics to turn on a phone and ensure no remote command is sent to it to delete its content.  
 
 ### TEMPEST
@@ -1390,10 +1419,11 @@ The TEMPEST-certified buildings are used to process classified, secret and top-s
 
 Vehicles like cars and planes have built-in computers that are not well secure.  
 All messages inside the vehicle are part of the **CAN** (Controller Area Network) and are all trusted, there is no authentication in place.  
-
 If an attacker manages to send an instruction to the CAN bus, the instruction will be executed.  
-There are 3 main ways to do that :
-- attach the exploit to the **OBD-II** (On-Board Diagnostic), the system providing self-diagnosis and reporting capabilities for repair technicians
+**OBD** (On-Board Diagnostic) is a standardized system allowing external diagnostic equipment to communicate with a vehicle's electronic systems, used by repair technicians.  
+
+The common ways to send an instruction to the CAN bus are :
+- exploit over the **OBD-II** diagnostic port with a USB-to-CAN adapter cable, a CAN transceiver and the can-utils Linux package
 - exploit over on-board cellular
 - exploit over on-board Wi-fi
 
@@ -1401,7 +1431,7 @@ There are 3 main ways to do that :
 ### OT (Operational Technology)
 
 Unlike IT centered about data networking, OT is designed to implement an industrial control system of physical components.  
-It is used in manufacturing, and instead of Windows machines they would use big cabinets with buttons and gauges.  
+It is used in manufacturing, and instead of Windows machines they would use big cabinets with buttons and gauges.
 Availability is extremely important for OT as the factory must have no downtime.  
 
 #### Embedded Systems
@@ -1434,6 +1464,14 @@ Common constraints in embedded systems are :
 
 An **ICS** (Industrial Control System) is a network managing embedded devices, used for electrical power stations,
 water suppliers, health services, manufacturing...  
+
+An ICS typically includes:
+- sensors that measure physical conditions
+- controllers that make decisions
+- actuators that perform physical actions
+- communication network
+- software used by operators to monitor and control the process
+
 ICS uses **Fieldbus**, a digital serial data communications protocol used in OT networks to link PLCs.
 
 An **HMI** (Human-Machine Interface) is an input and output control on a PLC to allow a user to configure and monitor the system.
@@ -1482,9 +1520,10 @@ A **risk** is the probability that a threat will be realized.
 
 The typical risk analysis steps are :
 - inventory assets and assign an asset value (AV) to each asset
-- identify each possible threats for each asset, calculate SLE and EF
+- identify each possible threats for each asset and their exposure factor (EF) measuring how much of the AV would be lost in an incident
+- for each asset, calculate the single lost expectancy : SLE = AV * EF
 - threat analysis to calculate the likelihood of each threat (ARO)
-- estimate the annualized loss (ALE)  
+- estimate the annualized loss of each threat : ALE = SLE * ARO 
 - analyze the risks and research countermeasure, using the ALE to prioritize the risks  
 - business impact analysis based on the risk analysis  
 
@@ -1555,7 +1594,7 @@ A vulnerability assessment comprises multiple domains :
 
 Penetration testing is another way to identify vulnerabilities of a system.  
 Penetration testers can work in black, gray or white box to try to break the tested system.  
-Common penetration testing tools are **Metasploit** and **CANVAS**.  
+Common penetration testing tools are **Metasploit** (open-source) and **CANVAS** (commercial, by Immunity Inc).  
 
 The **red team** is the team trying to attack the system, playing the role of the external hacker.  
 The **blue team** is the team defending the system, playing the role of the Systems team.  
@@ -1583,7 +1622,7 @@ The **security posture** is the risk level to which a system or a technology ele
 **Baselining** is the process of measuring changes in networking, hardware, software and applications.  
 It defines what the normal state is, allowing to monitor for unusual activities (off-hours connection, traffic spikes...).  
 Performance baselining is the monitoring of CPU usage, bandwidth usage, number of processors in use, disk space usage...  
-It is useful for daily use, and also for security monitoring to detect abnormal activities that could come from malwares.  
+It is useful for daily use, and also for security monitoring to detect abnormal activities that could come from malware.  
 This can be monitored with the **Windows Performance Monitor** tool.
 
 **Protocol analyzers** are also used to monitor the packets circulating on the network.  

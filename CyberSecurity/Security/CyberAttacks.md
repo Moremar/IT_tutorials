@@ -124,7 +124,7 @@ They seized 26.000 bitcoins, worth around $3.6M dollars at the time.
 
 Ross was charged for engaging in a criminal entreprise, distributing narcotics, computer hacking, money laundering and false identity document.  
 He also ordered and paid for the assassination of some Silk Road users who tried to steal money, but the murders were never actually executed so he was not prosecuted for them.  
-He was sentenced to a lifetime in prison.
+He was sentenced to 2 life sentences without parole, but received in 2025 a full presidential pardon from Donald Trump.
 
 
 ## 2013 : Edward Snowden's NSA Secret Files Leaks
@@ -316,7 +316,7 @@ The Ministry of Foreign Affairs took over the investigation, and there were no l
 ## October 2015 : Patreon Hack
 
 Patreon is a monetization platform providing business tools for content creators to run a subscription service and sell digital products.  
-It helps creators and artists earn a recurring income by providing rewards and perks to its subscribers.
+It helps creators and artists earn a recurring income by providing rewards and perks to their subscribers.
 
 In October 2015, some hackers have published almost 15GB of password data, donation records, and source code.
 
